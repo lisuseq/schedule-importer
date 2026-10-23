@@ -1,12 +1,40 @@
 import tkinter as tk
 import os
-from tkinter import filedialog
+from tkinter import filedialog, ttk
 import ParseSched
+global debug_mode
+debug_mode = True
 
 def choose_file():
+    global file_path
     file_path = filedialog.askopenfilename()
     if file_path:
         label_path.config(text=os.path.basename(file_path))
+
+def start_processing():
+    # Implementation for main processing
+    output = ParseSched.parse_schedule(file_path, text_input.get())
+    if debug_mode:
+        show_table(output, text_input.get())
+    pass
+
+def show_table(output, name):
+    okno = tk.Toplevel()
+    okno.title(f"Debug - {name}")
+
+    tabela = ttk.Treeview(
+        okno,
+        columns=("day", "label"),
+        show="headings"
+    )
+
+    tabela.heading("day", text="Day")
+    tabela.heading("label", text="Label")
+
+    tabela.pack(fill="both", expand=True)
+
+    for c in output.cells[name.upper()]:
+        tabela.insert("", "end", values=(c.day, c.label))
 
 # Paleta kolorów
 background_color = "#C097F6"
@@ -40,7 +68,7 @@ label_path.config(bg=background_color, fg=primary_color)
 
 # --- Trzeci wiersz ---
 
-import_Btn = tk.Button(window, text="Importuj plan", command=choose_file)
+import_Btn = tk.Button(window, text="Importuj plan", command=start_processing)
 import_Btn.grid(row=2, column=0, columnspan=2, pady=5)
 import_Btn.config(bg=secondary_color, fg=primary_color)
 

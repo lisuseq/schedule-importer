@@ -3,6 +3,7 @@ import os
 from tkinter import filedialog, ttk
 import ParseSched
 from Modes.convertToICS  import convert_to_ics
+from Modes.SendToGoogleCalendar import send_to_google_calendar
 
 ## Temporary global variables
 
@@ -42,6 +43,7 @@ def start_processing():
                 f.write(calendar.to_ical())
 
     if googleMode:
+        send_to_google_calendar(output, text_input.get(), text_input_date.get()[:4], text_input_date.get()[5:7])
         # Implement Google Calendar integration here
         pass
 

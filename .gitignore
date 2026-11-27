@@ -1,3 +1,6 @@
 *.png
 *.csv
 *.copy
+_*
+*.txt
+token.json

@@ -1,23 +1,35 @@
 import hashlib
+import os
 from datetime import datetime, timedelta
 from unicodedata import name
 from googleapiclient.errors import HttpError
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
+from googleapiclient.discovery import build
+from pathlib import Path
 
+SCOPES = ["https://www.googleapis.com/auth/calendar"]
 TZ = "Europe/Warsaw"
+CALENDAR_ID = "primary"
+BASE_DIR = Path(__file__).resolve().parent.parent
+CONF_DIR = BASE_DIR / "conf"
 
-def send_to_google_calendar(output, name, year, month):
+def send_to_google_calendar(output, name, year, month, color='11'):
     """
-    Słownik do dalszej pracy: {osoba: {dzień: {typ, start, koniec, etykieta, blad}}}.
+    Słownik roboczy: {osoba: {dzień: {typ, start, koniec, etykieta, blad}}}.
     typ: 'shift' (zmiana), 'off' (wolne), 'leave' (urlop), 'empty' (puste), 'uncertain'.
     """
     service = get_service()
+    events = build_events(output, name, year, month, color)
+    add_events_to_google_calendar(service, events)
+
+def build_events(output, name, year, month, color):
+    events = []
     for c in output.cells[name.upper()]:
-        ## ADD ERROR HANDLING FOR GOOGLE CALENDAR API CALLS
-        added, skipped = 0, 0
         if c.label == "wolne" or c.label == "urlop":
-            continue  # Skip free days
-        hours= c.label.split("-")
-        
+            continue
+        hours = c.label.split("-")
         event = {
             'summary': c.label,
             'start': {
@@ -28,20 +40,24 @@ def send_to_google_calendar(output, name, year, month):
                 'dateTime': datetime(year=int(year), month=int(month), day=c.day, hour=int(hours[1]), minute=0).isoformat(),
                 'timeZone': TZ,
             },
-            'id': make_event_id(c.__dict__),  # Create a unique ID for the event
+            'colorId': color,
         }
-        add_events_to_google_calendar(service, [event])  # Assuming `service` is defined and authenticated elsewhere
+        event["id"] = make_event_id(event)
+        events.append(event)
+    return events
 
-
-def add_events_to_google_calendar(service, event):
+def add_events_to_google_calendar(service, events):
     added, skipped = 0, 0 
-    try:
-        # Assuming `service` is an authenticated Google Calendar API service instance
-        service.events().insert(calendarId='primary', body=event).execute()
-        added += 1
-    except HttpError as error:
-        print(f"An error occurred: {error}")
-        skipped += 1
+    for event in events:
+        try:
+            service.events().insert(calendarId=CALENDAR_ID, body=event).execute()
+            added += 1
+        except HttpError as error:
+            if error.resp.status == 409:  # Conflict error, event already exists
+                print(f"Event already exists: {event['summary']} on {event['start']['dateTime']}")
+                skipped += 1
+            else:
+                print(f"An error occurred: {error}")
     print(f"Events added: {added}, Events skipped: {skipped}")
     pass
 
@@ -50,3 +66,18 @@ def make_event_id(event):
     event_str = f"{event['summary']}{event['start']['dateTime']}{event['end']['dateTime']}"
     return hashlib.md5(event_str.encode()).hexdigest()
 
+def get_service():
+    creds = None
+    if os.path.exists(CONF_DIR / "token.json"):
+        creds = Credentials.from_authorized_user_file(CONF_DIR / "token.json", SCOPES)
+ 
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        else:
+            flow = InstalledAppFlow.from_client_secrets_file(CONF_DIR / "credentials.json", SCOPES)
+            creds = flow.run_local_server(port=0)  # otworzy przeglądarkę
+        with open(CONF_DIR / "token.json", "w") as f:
+            f.write(creds.to_json())
+ 
+    return build("calendar", "v3", credentials=creds)

@@ -10,9 +10,9 @@ from Modes.SendToGoogleCalendar import send_to_google_calendar
 global debug_mode
 debug_mode = True
 global icsMode
-icsMode = True
+icsMode = False
 global googleMode
-googleMode = False
+googleMode = True
 
 ## ---------------------------
 
@@ -23,7 +23,7 @@ def choose_file():
     if file_path:
         label_path.config(text=os.path.basename(file_path))
 
-def start_processing():
+def main():
     # Implementation for main processing
     global file_path
     if not correct_date_format():
@@ -43,7 +43,7 @@ def start_processing():
                 f.write(calendar.to_ical())
 
     if googleMode:
-        send_to_google_calendar(output, text_input.get(), text_input_date.get()[:4], text_input_date.get()[5:7])
+        send_to_google_calendar(output, text_input.get(), text_input_date.get()[:4], text_input_date.get()[5:7], color='11') 
         # Implement Google Calendar integration here
         pass
 
@@ -120,7 +120,7 @@ text_input_date.config(bg=secondary_color, fg=primary_color)
 
 # --- Czwarty wiersz ---
 
-import_Btn = tk.Button(window, text="Importuj plan", command=start_processing)
+import_Btn = tk.Button(window, text="Importuj plan", command=main)
 import_Btn.grid(row=3, column=0, columnspan=2, pady=5)
 import_Btn.config(bg=secondary_color, fg=primary_color)
 

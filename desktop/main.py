@@ -364,7 +364,7 @@ text_input_date.grid(row=2, column=1, sticky="ew", padx=(10, 0), pady=8, ipady=3
 
 tk.Label(
     window,
-    text="Sposób eksportu:",
+    text="Sposób importu:",
     font=("Arial", 14, "bold"),
     bg=background_color,
     fg=primary_color

@@ -1,9 +1,9 @@
 import tkinter as tk
 import os
 from tkinter import filedialog, ttk
-import ParseSched
-from Modes.convertToICS  import convert_to_ics
-from Modes.SendToGoogleCalendar import send_to_google_calendar
+from core.parse_schedule import parse_schedule
+from core.convert_to_ics  import convert_to_ics
+from core.send_to_google_calendar import send_to_google_calendar
 
 ## Temporary global variables
 
@@ -30,7 +30,7 @@ def main():
         tk.messagebox.showerror("Błąd", "Niepoprawny format daty. Użyj formatu rrrr-mm.")
         return
 
-    output = ParseSched.parse_schedule(file_path, text_input.get())
+    output = parse_schedule(file_path, text_input.get())
     if debug_mode:
         show_table(output, text_input.get())
 
@@ -86,7 +86,7 @@ secondary_color = "#AB85DE"
 # Tworzenie głównego okna
 window = tk.Tk()
 window.title("Importer planu")
-window.geometry("300x125")
+window.geometry("400x200")
 window.config(bg=background_color)
 
 
@@ -119,9 +119,20 @@ text_input_date.grid(row=2, column=1, sticky="w", padx=0, pady=5)
 text_input_date.config(bg=secondary_color, fg=primary_color)
 
 # --- Czwarty wiersz ---
+"""
+label_date = tk.Label(window, text="Wybierz miesiąc i rok (rrrr-mm):")
+label_date.grid(row=3, column=0, sticky="w", padx=20, pady=5)
+label_date.config(bg=background_color, fg=primary_color)
+
+text_input_date = tk.Entry(window, width=25)
+text_input_date.grid(row=3, column=1, sticky="w", padx=0, pady=5)
+text_input_date.config(bg=secondary_color, fg=primary_color)
+"""
+
+# --- Piąty wiersz ---
 
 import_Btn = tk.Button(window, text="Importuj plan", command=main)
-import_Btn.grid(row=3, column=0, columnspan=2, pady=5)
+import_Btn.grid(row=4, column=0, columnspan=2, pady=5)
 import_Btn.config(bg=secondary_color, fg=primary_color)
 
 # Uruchomienie aplikacji

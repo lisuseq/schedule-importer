@@ -13,7 +13,7 @@ Provides clean interface that allows:
         -> Generate ICS file, universal way for most of the calendar apps
     - Choosing color with 1 to 1 representation 
 
-![alt text](image.png)
+![alt text](docs/Desktop_interface.png)
 
 
 # How to run

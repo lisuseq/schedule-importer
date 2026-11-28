@@ -1,22 +1,30 @@
 # schedule-importer
-Simple python app for scanning work schedule from photo into google calendar
 
-# Overview
+Simple Python app that scans a work schedule from a photo and imports it into Google Calendar.
 
-## Desktop:
+## Overview
 
-Provides clean interface that allows:
-    - Choosing name of worker, whose schedule we want to get imported
-    - Which schedule we want to import
-    - Choosing mode
-        -> Google calendar imports straight to your google account
-        -> Generate ICS file, universal way for most of the calendar apps
-    - Choosing color with 1 to 1 representation 
+### Desktop
 
-![alt text](docs/Desktop_interface.png)
+A clean interface that lets you:
 
+- Choose the name of the worker whose schedule should be imported
+- Choose which schedule (month) to import
+- Choose the export mode:
+  - **Google Calendar**: imports straight to your Google account
+  - **ICS file**: a universal format supported by most calendar apps
+- Choose the event color, with a 1:1 representation of the colors available in the selected mode
 
-# How to run
+<p align="center">
+  <img src="docs/Desktop_interface.png" alt="Desktop interface" width="480">
+</p>
 
-## Desktop:
-    from project directory run "python -m desktop.main"
+## How to run
+
+### Desktop
+
+From the project directory run:
+
+```bash
+python -m desktop.main
+```

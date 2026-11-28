@@ -1,10 +1,17 @@
 import tkinter as tk
 import os
-from tkinter import filedialog, ttk
+import threading
+import queue
+import traceback
+from tkinter import filedialog, ttk, messagebox
 from core.parse_schedule import parse_schedule
 from core.convert_to_ics  import convert_to_ics
 from core.send_to_google_calendar import send_to_google_calendar
 from desktop.config import load_colors
+
+# Obsługa okna ładowania
+result_queue = queue.Queue()
+loading_win = None
 
 # Paleta kolorów
 background_color = "#C097F6"
@@ -93,11 +100,56 @@ def refresh_colors(*_):
 def get_selected_color():
     return current_colors()[color_choice.get()]["value"]
 
+# Asynchroniczne wykonywanie pracy w tle 
+def worker(mode, path, name, year, month, color):
+    try:
+        output = parse_schedule(path, name)
+        calendar = None
+        if mode == "ics":
+            calendar = convert_to_ics(output, name, year, month, color=color)
+        elif mode == "google":
+            send_to_google_calendar(output, name, year, month, color=color)
+        result_queue.put(("ok", output, calendar))
+    except Exception as e:
+        result_queue.put(("error", e, traceback.format_exc()))
+
+# Kolejka
+def poll_queue(mode, name):
+    try:
+        status, a, b = result_queue.get_nowait()
+    except queue.Empty:
+        window.after(100, poll_queue, mode, name)   # sprawdź ponownie za chwilę
+        return
+
+    hide_loading()
+    import_button.config(state="normal")
+
+    if status == "error":
+        print(b)   # pełny traceback w konsoli
+        messagebox.showerror("Błąd", f"Import nie powiódł się:\n{a}")
+        return
+
+    output, calendar = a, b
+    if debug_mode:
+        show_table(output, name)
+
+    if mode == "ics":
+        save_path = filedialog.asksaveasfilename(
+            defaultextension=".ics", filetypes=[("iCalendar files", "*.ics")]
+        )
+        if save_path:
+            with open(save_path, "wb") as f:
+                f.write(calendar.to_ical())
+            messagebox.showinfo("Gotowe", "Plik ICS został zapisany.")
+    else:
+        messagebox.showinfo("Gotowe", "Wydarzenia zostały dodane do kalendarza Google.")
+
 def main():
-    # Implementation for main processing
-    global file_path
+    if not file_path:
+        messagebox.showerror("Błąd", "Wybierz plik z planem.")
+        return
     if not correct_date_format():
-        tk.messagebox.showerror("Błąd", "Niepoprawny format daty. Użyj formatu rrrr-mm.")
+        messagebox.showerror("Błąd", "Niepoprawny format daty. Użyj formatu rrrr-mm.")
         return
 
     name = text_input.get()
@@ -106,24 +158,20 @@ def main():
     mode = export_choice.get()
     color = get_selected_color()
 
-    output = parse_schedule(file_path, text_input.get())
-    if debug_mode:
-        show_table(output, text_input.get())
-
-    if mode == "ics":
-        calendar = convert_to_ics(output, name, year, month, color)
-        file_path = filedialog.asksaveasfilename(defaultextension=".ics", filetypes=[("iCalendar files", "*.ics")])
-
-        if file_path:
-            with open(file_path, 'wb') as f:
-                f.write(calendar.to_ical())
-
+    import_button.config(state="disabled")
     if mode == "google":
-        send_to_google_calendar(output, name, year, month, color)
-        pass
+        show_loading("Wysyłanie do Google Calendar...\n(przy pierwszym logowaniu dokończ autoryzację w przeglądarce)")
+    else:
+        show_loading("Przetwarzanie planu...")
 
-    pass
+    threading.Thread(
+        target=worker,
+        args=(mode, file_path, name, year, month, color),
+        daemon=True,
+    ).start()
+    window.after(100, poll_queue, mode, name)
 
+# Wyświetlanie debug
 def show_table(output, name):
     okno = tk.Toplevel()
     okno.title(f"Debug - {name}")
@@ -152,6 +200,58 @@ def correct_date_format():
     if not (1 <= int(month) <= 12):
         return False
     return True
+
+# Ekran ładowania
+def show_loading(text):
+    global loading_win
+    loading_win = tk.Toplevel(window)
+    loading_win.title("Importowanie")
+    loading_win.config(bg=background_color)
+    loading_win.resizable(False, False)
+    loading_win.transient(window)
+    loading_win.protocol("WM_DELETE_WINDOW", lambda: None)   # nie da się zamknąć krzyżykiem
+
+    w, h = 320, 150
+    x = window.winfo_x() + (window.winfo_width() - w) // 2
+    y = window.winfo_y() + (window.winfo_height() - h) // 2
+    loading_win.geometry(f"{w}x{h}+{x}+{y}")
+
+    tk.Label(
+        loading_win, text=text, bg=background_color, fg=primary_color,
+        font=("Arial", 12, "bold"), wraplength=280, justify="center"
+    ).pack(pady=(22, 12))
+
+    bar = ttk.Progressbar(
+        loading_win, mode="indeterminate", length=240,
+        style="Purple.Horizontal.TProgressbar"
+    )
+    bar.pack()
+    bar.start(12)
+
+    loading_win.grab_set()   # blokuje klikanie w główne okno
+
+
+def hide_loading():
+    global loading_win
+    if loading_win is not None:
+        loading_win.grab_release()
+        loading_win.destroy()
+        loading_win = None
+
+# ==============================
+# MOTYW CLAM
+# ==============================
+
+style = ttk.Style()
+style.theme_use("clam")
+style.configure(
+    "Purple.Horizontal.TProgressbar",
+    troughcolor=secondary_color,
+    background=primary_color,
+    bordercolor=secondary_color,
+    lightcolor=primary_color,
+    darkcolor=primary_color,
+)
 
 # ==============================
 # NAGŁÓWEK
@@ -349,7 +449,7 @@ refresh_colors()
 # PRZYCISK IMPORTU
 # ==============================
 
-tk.Button(
+import_button = tk.Button(
     window,
     text="Importuj plan",
     command=main,
@@ -362,7 +462,8 @@ tk.Button(
     cursor="hand2",
     width=25,
     pady=8
-).pack(pady=22)
+)
+import_button.pack(pady=22)
 
 
 window.mainloop()

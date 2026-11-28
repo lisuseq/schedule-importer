@@ -20,7 +20,7 @@ CALENDAR_ID = "primary"
 BASE_DIR = Path(__file__).resolve().parent.parent
 CONF_DIR = BASE_DIR / "conf"
 
-TOKEN_SERVICE = "ImporterPlanu.GoogleCalendar"
+TOKEN_SERVICE = "Schedule-Importer.GoogleCalendar"
 TOKEN_USERNAME = "default"
 
 def send_to_google_calendar(output, name, year, month, color='11'):

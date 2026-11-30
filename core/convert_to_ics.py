@@ -3,7 +3,7 @@ from datetime import datetime
 from icalendar import Calendar, Event
 import pytz
 
-def convert_to_ics(output, name, year, month):
+def convert_to_ics(output, name, year, month, color):
     cal = Calendar()
     cal.add('prodid', '-//Schedule converter//mxm.dk//')
     cal.add('version', '2.0')
@@ -31,6 +31,7 @@ def convert_to_ics(output, name, year, month):
         event.add('description', f"Zmiana: {c.label}")
         event.add('dtstart', start_time)
         event.add('dtend', end_time)
+        event.add('color', color)
         cal.add_component(event)
 
     return cal

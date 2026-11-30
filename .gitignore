@@ -1,6 +1,7 @@
-*.png
+
 *.csv
 *.copy
-_*
-*.txt
+__pycache__/
+*.pyc
+*.pyd
 token.json

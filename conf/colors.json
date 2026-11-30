@@ -1,0 +1,34 @@
+{
+  "google": {
+    "default": "Pomidor",
+    "colors": {
+      "Lawenda":    {"value": "1",  "preview": "#7986cb"},
+      "Szałwia":    {"value": "2",  "preview": "#33b679"},
+      "Winogrono":  {"value": "3",  "preview": "#8e24aa"},
+      "Flaming":    {"value": "4",  "preview": "#e67c73"},
+      "Banan":      {"value": "5",  "preview": "#f6bf26"},
+      "Mandarynka": {"value": "6",  "preview": "#f4511e"},
+      "Paw":        {"value": "7",  "preview": "#039be5"},
+      "Grafit":     {"value": "8",  "preview": "#616161"},
+      "Borówka":    {"value": "9",  "preview": "#3f51b5"},
+      "Bazylia":    {"value": "10", "preview": "#0b8043"},
+      "Pomidor":    {"value": "11", "preview": "#d50000"}
+    }
+  },
+  "ics": {
+    "default": "Czerwony",
+    "colors": {
+      "Czerwony":     {"value": "red",    "preview": "#ff0000"},
+      "Pomarańczowy": {"value": "orange", "preview": "#ffa500"},
+      "Żółty":        {"value": "yellow", "preview": "#ffff00"},
+      "Zielony":      {"value": "green",  "preview": "#008000"},
+      "Morski":       {"value": "teal",   "preview": "#008080"},
+      "Niebieski":    {"value": "blue",   "preview": "#0000ff"},
+      "Granatowy":    {"value": "navy",   "preview": "#000080"},
+      "Fioletowy":    {"value": "purple", "preview": "#800080"},
+      "Różowy":       {"value": "pink",   "preview": "#ffc0cb"},
+      "Brązowy":      {"value": "brown",  "preview": "#a52a2a"},
+      "Szary":        {"value": "gray",   "preview": "#808080"}
+    }
+  }
+}
